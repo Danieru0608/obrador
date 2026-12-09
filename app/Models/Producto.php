@@ -37,4 +37,10 @@ final class Producto
     {
         return number_format($this->precio, 2, ',', '.') . ' €';
     }
+
+    /** Indica si ya no quedan unidades. */
+    public function estaAgotado(): bool
+    {
+        return $this->stock <= 0;
+    }
 }

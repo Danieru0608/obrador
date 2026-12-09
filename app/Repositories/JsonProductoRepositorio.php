@@ -60,4 +60,12 @@ class JsonProductoRepositorio implements ProductoRepositorio
 
         return null;
     }
+
+    public function agotados(): array
+    {
+        return array_values(array_filter(
+            $this->todos(),
+            fn (Producto $producto) => $producto->estaAgotado()
+        ));
+    }
 }

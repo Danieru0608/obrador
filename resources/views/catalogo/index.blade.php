@@ -9,6 +9,7 @@
     <a href="{{ route('tema', 'light') }}">Tema claro</a>
     <a href="{{ route('tema', 'dark') }}">Tema oscuro</a>
     <a href="{{ route('tema', 'reset') }}">Restablecer</a>
+    <a href="{{ route('agotados') }}">Ver agotados</a>
 </div>
 
 <div class="grid">
@@ -19,7 +20,7 @@
             <p class="brand-name">{{ $producto->categoria }} · {{ $producto->pesoG }} g</p>
             <h2>{{ $producto->nombre }}</h2>
             <p class="price">{{ $producto->precioFormateado() }}</p>
-            @if ($producto->stock <= 0)
+            @if ($producto->estaAgotado())
                 <p class="stock out">Agotado</p>
             @else
                 <p class="stock">Quedan {{ $producto->stock }} unidades</p>

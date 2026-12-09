@@ -15,4 +15,9 @@ class CatalogoController extends Controller
         // Pide los datos al REPOSITORIO y se los entrega a la VISTA
         return view('catalogo.index', ['productos' => $this->productos->todos()]);
     }
+
+    public function agotados()
+    {
+        return view('catalogo.agotados', ['productos' => $this->productos->agotados()]);
+    }
 }

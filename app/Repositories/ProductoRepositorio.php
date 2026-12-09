@@ -10,4 +10,7 @@ interface ProductoRepositorio
     public function todos(): array;
 
     public function buscar(int $id): ?Producto;
+
+    /** @return array<int, Producto> */
+    public function agotados(): array;
 }

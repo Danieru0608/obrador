@@ -6,8 +6,9 @@ use App\Http\Controllers\TemaController;
 use App\Http\Controllers\CarritoController;
 
 Route::get('/', [CatalogoController::class, 'index'])->name('catalogo');
+Route::get('/agotados', [CatalogoController::class, 'agotados'])->name('agotados');
 
-// Rutas provisionales para que el layout y el catálogo no fallen (se sustituirán en fases 4, 5 y 6)
+// Rutas provisionales para que el layout y el catálogo no fallen (se sustituirán en fase 6)
 Route::get('/tema/{valor}', [TemaController::class, 'cambiar'])->name('tema');
 Route::get('/carrito', [CarritoController::class, 'index'])->name('carrito');
 Route::post('/carrito/anadir', [CarritoController::class, 'anadir'])->name('carrito.anadir');
