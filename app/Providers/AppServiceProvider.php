@@ -20,6 +20,7 @@ class AppServiceProvider extends ServiceProvider
     $this->app->bind(UsuarioRepositorio::class, ArrayUsuarioRepositorio::class);
 }
 
+
     /**
      * Bootstrap any application services.
      */

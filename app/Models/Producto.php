@@ -31,4 +31,10 @@ final class Producto
             ? "img/product-{$this->id}.svg"
             : 'img/product-1.svg';
     }
+
+    /** Precio con coma decimal y símbolo, p. ej. "4,50 €". */
+    public function precioFormateado(): string
+    {
+        return number_format($this->precio, 2, ',', '.') . ' €';
+    }
 }
