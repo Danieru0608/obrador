@@ -1,0 +1,34 @@
+<?php
+
+namespace App\Models;
+
+/** Un producto del catálogo del Obrador Navideño. */
+final class Producto
+{
+    public function __construct(
+        public readonly int $id,
+        public readonly string $nombre,
+        public readonly string $categoria,
+        public readonly float $precio,
+        public readonly int $stock,
+        public readonly int $pesoG,
+    ) {
+    }
+
+    /** Crea un producto a partir de una fila del archivo de datos. */
+    public static function desdeArray(array $fila): self
+    {
+        return new self(
+            (int) $fila['id'], $fila['nombre'], $fila['categoria'],
+            (float) $fila['precio'], (int) $fila['stock'], (int) $fila['peso_g'],
+        );
+    }
+
+    /** Ruta de la imagen: product-ID.svg, o una por defecto si no existe. */
+    public function imagen(): string
+    {
+        return file_exists(public_path("img/product-{$this->id}.svg"))
+            ? "img/product-{$this->id}.svg"
+            : 'img/product-1.svg';
+    }
+}
