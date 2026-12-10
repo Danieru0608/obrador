@@ -14,7 +14,7 @@
             <tr>
                 <td>{{ $usuario->nombre }}</td>
                 <td>{{ $usuario->email }}</td>
-                <td><span class="badge">{{ $usuario->rol->value }}</span></td>
+                <td><span class="badge">{{ $usuario->rol->etiqueta() }}</span></td>
             </tr>
         @endforeach
     </tbody>

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Repositories\ProductoRepositorio;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use App\Http\Requests\ProductoRequest;
 
 class ProductoController extends Controller
 {
@@ -23,10 +24,9 @@ class ProductoController extends Controller
         return view('admin.productos.create');
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(ProductoRequest $request): RedirectResponse
     {
-        $datos = $this->validar($request);
-        $this->productos->guardar($datos);
+        $this->productos->guardar($request->validated());
 
         return redirect()->route('admin.productos.index')->with('ok', 'Producto creado correctamente.');
     }
@@ -39,10 +39,9 @@ class ProductoController extends Controller
         return view('admin.productos.edit', ['producto' => $producto]);
     }
 
-    public function update(Request $request, int $id): RedirectResponse
+    public function update(ProductoRequest $request, int $id): RedirectResponse
     {
-        $datos = $this->validar($request);
-        abort_unless($this->productos->actualizar($id, $datos), 404);
+        abort_unless($this->productos->actualizar($id, $request->validated()), 404);
 
         return redirect()->route('admin.productos.index')->with('ok', 'Producto actualizado.');
     }
@@ -55,13 +54,5 @@ class ProductoController extends Controller
     }
 
     /** @return array{nombre: string, categoria: string, precio: float, stock: int} */
-    private function validar(Request $request): array
-    {
-        return $request->validate([
-            'nombre' => ['required', 'string', 'max:100'],
-            'categoria' => ['required', 'string', 'max:50'],
-            'precio' => ['required', 'numeric', 'min:0.01'],
-            'stock' => ['required', 'integer', 'min:0'],
-        ]);
-    }
+
 }
