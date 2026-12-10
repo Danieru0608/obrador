@@ -29,20 +29,35 @@ class JsonProductoRepositorio implements ProductoRepositorio
     private function cargar(): array
     {
         if (! file_exists($this->ruta)) {
-            $this->guardar(self::INICIALES);
+            $this->escribirFilas(self::INICIALES);
         }
 
         return json_decode(file_get_contents($this->ruta), true, 512, JSON_THROW_ON_ERROR);
     }
 
     /** @param array<int, array<string, mixed>> $filas */
-    private function guardar(array $filas): void
+    private function escribirFilas(array $filas): void
     {
         file_put_contents(
             $this->ruta,
             json_encode(array_values($filas), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR),
             LOCK_EX
         );
+    }
+
+    /** @param array<int, Producto> $productos */
+    private function escribirProductos(array $productos): void
+    {
+        $filas = array_map(fn (Producto $p) => [
+            'id' => $p->id,
+            'nombre' => $p->nombre,
+            'categoria' => $p->categoria,
+            'precio' => $p->precio,
+            'stock' => $p->stock,
+            'peso_g' => $p->pesoGramos ?? 250,
+        ], array_values($productos));
+
+        $this->escribirFilas($filas);
     }
 
     public function todos(): array
@@ -67,5 +82,66 @@ class JsonProductoRepositorio implements ProductoRepositorio
             $this->todos(),
             fn (Producto $producto) => $producto->estaAgotado()
         ));
+    }
+
+    public function guardar(array $datos): Producto
+    {
+        $productos = $this->todos();
+        $maxId = empty($productos) ? 0 : max(array_map(fn (Producto $p) => $p->id, $productos));
+
+        $nuevo = Producto::desdeArray([
+            'id' => $maxId + 1,
+            'nombre' => $datos['nombre'],
+            'categoria' => $datos['categoria'],
+            'precio' => (float) $datos['precio'],
+            'stock' => (int) $datos['stock'],
+            'peso_g' => (int) ($datos['peso_g'] ?? 250),
+        ]);
+
+        $productos[] = $nuevo;
+        $this->escribirProductos($productos);
+
+        return $nuevo;
+    }
+
+    public function actualizar(int $id, array $datos): bool
+    {
+        $productos = $this->todos();
+        $encontrado = false;
+
+        foreach ($productos as $i => $p) {
+            if ($p->id === $id) {
+                $productos[$i] = Producto::desdeArray([
+                    'id' => $id,
+                    'nombre' => $datos['nombre'],
+                    'categoria' => $datos['categoria'],
+                    'precio' => (float) $datos['precio'],
+                    'stock' => (int) $datos['stock'],
+                    'peso_g' => (int) ($datos['peso_g'] ?? $p->pesoGramos ?? 250),
+                ]);
+                $encontrado = true;
+                break;
+            }
+        }
+
+        if ($encontrado) {
+            $this->escribirProductos($productos);
+        }
+
+        return $encontrado;
+    }
+
+    public function eliminar(int $id): bool
+    {
+        $productos = $this->todos();
+        $filtrados = array_filter($productos, fn (Producto $p) => $p->id !== $id);
+
+        if (count($filtrados) === count($productos)) {
+            return false;
+        }
+
+        $this->escribirProductos($filtrados);
+
+        return true;
     }
 }

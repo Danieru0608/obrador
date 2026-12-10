@@ -4,6 +4,7 @@
 
 @section('contenido')
 <h1>Panel de administración</h1>
+<p><a class="button" href="{{ route('admin.productos.index') }}">Gestionar productos del catálogo</a></p>
 
 <h2>Usuarios registrados</h2>
 <table>

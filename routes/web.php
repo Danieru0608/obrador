@@ -7,6 +7,7 @@ use App\Http\Controllers\CuentaController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\TemaController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Admin\ProductoController;
 
 Route::get('/', [CatalogoController::class, 'index'])->name('catalogo');
 Route::get('/agotados', [CatalogoController::class, 'agotados'])->name('agotados');
@@ -26,4 +27,9 @@ Route::get('/cuenta', [CuentaController::class, 'index'])
 
 Route::prefix('admin')->name('admin.')->middleware('role:admin')->group(function () {
     Route::get('/', [PanelController::class, 'index'])->name('panel');
+});
+
+Route::prefix('admin')->name('admin.')->middleware('role:admin')->group(function () {
+    Route::get('/', [PanelController::class, 'index'])->name('panel');
+    Route::resource('productos', ProductoController::class)->except(['show']);
 });
